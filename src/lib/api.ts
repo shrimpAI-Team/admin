@@ -5,8 +5,16 @@ import axios, {
 } from "axios";
 import { getDeviceId, getDeviceName } from "./device";
 
+export const getApiBaseUrl = (): string => {
+  const envUrl = import.meta.env.VITE_API_URL;
+  if (envUrl && !envUrl.includes("localhost") && !envUrl.includes("127.0.0.1")) {
+    return envUrl;
+  }
+  return "";
+};
+
 export const api = axios.create({
-  baseURL: "",
+  baseURL: getApiBaseUrl(),
   withCredentials: true,
 });
 
@@ -51,7 +59,7 @@ async function doRefresh(): Promise<string | null> {
   try {
     lastRefreshError = null;
     const { data } = await axios.post(
-      "/auth/refresh",
+      `${getApiBaseUrl()}/auth/refresh`,
       {},
       {
         withCredentials: true,
