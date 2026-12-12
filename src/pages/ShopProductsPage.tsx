@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, apiError, getApiBaseUrl } from "../lib/api";
 import { Alert } from "../components/ui/Alert";
 
+const gallerySlots = [1, 2, 3];
 const endpoint = "/admin/shop/products";
 const prices = [
   { size: "small", field: "smallPrice", label: "Nhỏ" },
@@ -23,7 +24,9 @@ interface Product {
   description: string;
   unit: "kg" | "con";
   image: string | null;
+  gallery?: { slot: number; url: string }[];
   isActive: boolean;
+  stockQuantity: number;
   variants: { size: string; price: number }[];
 }
 
@@ -68,12 +71,24 @@ export function ShopProductsPage() {
     event.preventDefault();
     if (saving) return;
     const data = new FormData(event.currentTarget);
-    const file = data.get("image");
-    if (file instanceof File && file.size > 3 * 1024 * 1024) {
-      setError("Ảnh sản phẩm tối đa 3 MB.");
-      return;
+    if (product && Number(data.get("stockQuantity")) === product.stockQuantity)
+      data.delete("stockQuantity");
+    const removals = gallerySlots.filter(
+      (slot) => data.get(`removeGallery${slot}`) === "on",
+    );
+    for (const slot of gallerySlots) data.delete(`removeGallery${slot}`);
+    if (removals.length) data.set("removeGallerySlots", removals.join(","));
+    for (const field of [
+      "image",
+      ...gallerySlots.map((slot) => `gallery${slot}`),
+    ]) {
+      const file = data.get(field);
+      if (file instanceof File && file.size > 3 * 1024 * 1024) {
+        setError("Mỗi ảnh sản phẩm tối đa 3 MB.");
+        return;
+      }
+      if (!(file instanceof File) || !file.size) data.delete(field);
     }
-    if (!(file instanceof File) || !file.size) data.delete("image");
     setSaving(true);
     setError("");
     try {
@@ -187,6 +202,19 @@ export function ShopProductsPage() {
                 </select>
               </label>
               <label>
+                Số lượng còn hàng
+                <input
+                  className="input-field"
+                  name="stockQuantity"
+                  type="number"
+                  min={0}
+                  max={1000000}
+                  step={1}
+                  required
+                  defaultValue={product?.stockQuantity ?? 0}
+                />
+              </label>
+              <label>
                 Hiển thị trên cửa hàng
                 <select
                   className="input-field"
@@ -236,7 +264,7 @@ export function ShopProductsPage() {
               ))}
             </div>
             <label>
-              Ảnh sản phẩm (JPG, PNG hoặc WebP, tối đa 3 MB)
+              Ảnh chính (JPG, PNG hoặc WebP, tối đa 3 MB)
               <input
                 className="input-field"
                 type="file"
@@ -244,6 +272,66 @@ export function ShopProductsPage() {
                 accept="image/jpeg,image/png,image/webp"
               />
             </label>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns:
+                  "repeat(auto-fit, minmax(min(100%, 180px), 1fr))",
+                gap: "12px",
+              }}
+            >
+              {gallerySlots.map((slot) => {
+                const photo = product?.gallery?.find(
+                  (item) => item.slot === slot,
+                );
+                return (
+                  <div
+                    key={slot}
+                    className="glass-card"
+                    style={{ padding: "12px" }}
+                  >
+                    {photo && (
+                      <img
+                        src={imageUrl(photo.url)}
+                        alt={`Ảnh phụ ${slot} hiện tại`}
+                        width={90}
+                        height={66}
+                        style={{
+                          objectFit: "cover",
+                          borderRadius: "6px",
+                          marginBottom: "8px",
+                        }}
+                      />
+                    )}
+                    <label>
+                      Ảnh phụ {slot}
+                      <input
+                        className="input-field"
+                        type="file"
+                        name={`gallery${slot}`}
+                        accept="image/jpeg,image/png,image/webp"
+                      />
+                    </label>
+                    {photo && (
+                      <label
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px",
+                          marginTop: "8px",
+                        }}
+                      >
+                        <input type="checkbox" name={`removeGallery${slot}`} />
+                        Xóa ảnh phụ {slot}
+                      </label>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
+              Ảnh mới sẽ thay ảnh ở cùng vị trí khi lưu.
+            </p>
             <div
               style={{
                 display: "flex",
@@ -279,6 +367,7 @@ export function ShopProductsPage() {
                     {label}
                   </th>
                 ))}
+                <th scope="col">Tồn kho</th>
                 <th scope="col">Trạng thái</th>
                 <th scope="col">Thao tác</th>
               </tr>
@@ -326,7 +415,14 @@ export function ShopProductsPage() {
                     </td>
                   ))}
                   <td style={{ whiteSpace: "nowrap" }}>
-                    {item.isActive ? "Đang bán" : "Đang ẩn"}
+                    {item.stockQuantity.toLocaleString("vi-VN")} {item.unit}
+                  </td>
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    {item.isActive
+                      ? item.stockQuantity > 0
+                        ? "Còn hàng"
+                        : "Hết hàng"
+                      : "Đang ẩn"}
                   </td>
                   <td>
                     <button
