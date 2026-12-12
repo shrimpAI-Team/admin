@@ -3,6 +3,7 @@ import { adminApi } from "../api/admin.api";
 import { apiError } from "../lib/api";
 import { Alert } from "../components/ui/Alert";
 import { useI18nStore } from "../store/i18n.store";
+import { ShopDeliverySettings } from "../components/ShopDeliverySettings";
 
 export function SettingsPage() {
   const { t } = useI18nStore();
@@ -40,6 +41,8 @@ export function SettingsPage() {
 
       {pingStatus && <Alert variant="success">{pingStatus}</Alert>}
       {pingError && <Alert variant="error">{pingError}</Alert>}
+
+      <ShopDeliverySettings />
 
       {/* ════════════ DEPLOYMENT & NETWORK TOPOLOGY ════════════ */}
       <div className="glass-panel" style={{ padding: "24px" }}>

@@ -21,6 +21,7 @@ export function AdminLayout() {
     { to: "/users", label: t("users"), icon: "👥", badge: null },
     { to: "/sessions", label: t("sessions"), icon: "🛡️", badge: "Live" },
     { to: "/ai-center", label: t("aiCenter"), icon: "🦐", badge: null },
+    { to: "/products", label: t("shopProducts"), icon: "🛒", badge: null },
     { to: "/chat-monitor", label: t("chatMonitor"), icon: "💬", badge: null },
     { to: "/settings", label: t("settings"), icon: "⚙️", badge: null },
   ];

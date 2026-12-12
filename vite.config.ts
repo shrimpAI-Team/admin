@@ -7,6 +7,10 @@ export default defineConfig({
     port: 5175,
     host: true,
     proxy: {
+      "/shrimp-shop": {
+        target: "http://127.0.0.1:4000",
+        changeOrigin: true,
+      },
       "/admin": {
         target: "http://127.0.0.1:4000",
         changeOrigin: true,

@@ -9,6 +9,7 @@ import { SessionsPage } from "./pages/SessionsPage";
 import { AiCenterPage } from "./pages/AiCenterPage";
 import { ChatMonitorPage } from "./pages/ChatMonitorPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { ShopProductsPage } from "./pages/ShopProductsPage";
 import { AdminLoginPage } from "./pages/AdminLoginPage";
 import { ForbiddenPage } from "./pages/ForbiddenPage";
 
@@ -104,6 +105,7 @@ export function App() {
           <Route path="/ai-center" element={<AiCenterPage />} />
           <Route path="/chat-monitor" element={<ChatMonitorPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/products" element={<ShopProductsPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
