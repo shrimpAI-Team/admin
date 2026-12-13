@@ -45,8 +45,8 @@ export function ShopDeliverySettings() {
     try {
       const { data: settings } = await api.put<DeliverySettings>(endpoint, {
         originAddress: String(form.get("originAddress")).trim(),
-        baseFee: Number(form.get("baseFee")),
-        feePerKm: Number(form.get("feePerKm")),
+        baseFee: data.settings?.baseFee ?? 0,
+        feePerKm: data.settings?.feePerKm ?? 0,
         maxLiveKm: Number(form.get("maxLiveKm")),
       });
       setData({ ...data, settings });
@@ -63,7 +63,7 @@ export function ShopDeliverySettings() {
       <h2
         style={{ fontWeight: 700, fontSize: "1.15rem", marginBottom: "12px" }}
       >
-        Cước giao hàng
+        Cấu hình giao hàng
       </h2>
       {error && (
         <div role="alert">
@@ -79,7 +79,7 @@ export function ShopDeliverySettings() {
         <>
           {!data.routingConfigured && (
             <Alert variant="info">
-              Máy chủ cần khóa Google Maps Routes API để tra tuyến.
+              Máy chủ cần khóa Google Maps Routes API để kiểm tra phạm vi giao tôm sống.
             </Alert>
           )}
           <form onSubmit={save}>
@@ -107,30 +107,6 @@ export function ShopDeliverySettings() {
                 }}
               >
                 <label>
-                  Phí cố định (₫)
-                  <input
-                    className="input-field"
-                    name="baseFee"
-                    type="number"
-                    min={0}
-                    max={10000000}
-                    defaultValue={data.settings?.baseFee}
-                    required
-                  />
-                </label>
-                <label>
-                  Phí mỗi km (₫)
-                  <input
-                    className="input-field"
-                    name="feePerKm"
-                    type="number"
-                    min={0}
-                    max={100000}
-                    defaultValue={data.settings?.feePerKm}
-                    required
-                  />
-                </label>
-                <label>
                   Giới hạn giao tôm sống (km)
                   <input
                     className="input-field"
@@ -144,8 +120,8 @@ export function ShopDeliverySettings() {
                 </label>
               </div>
               <p style={{ color: "var(--text-secondary)", fontSize: "0.8rem" }}>
-                Cước bằng phí cố định cộng phí theo số km đường bộ, làm tròn lên
-                từng km.
+                Địa chỉ gửi hàng được dùng để kiểm tra phạm vi giao tôm sống.
+                Phí vận chuyển được tính theo khu vực nhận hàng.
               </p>
               <button className="btn-primary" style={{ justifySelf: "start" }}>
                 {saving ? "Đang lưu…" : "Lưu cấu hình giao hàng"}

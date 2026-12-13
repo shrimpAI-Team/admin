@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAdminAuthStore } from "../../store/admin-auth.store";
 import { useThemeStore } from "../../store/theme.store";
 import { useI18nStore } from "../../store/i18n.store";
+import { ShopOrderBell } from "../ShopOrderBell";
 
 export function AdminLayout() {
   const { user, logout } = useAdminAuthStore();
@@ -22,6 +23,7 @@ export function AdminLayout() {
     { to: "/sessions", label: t("sessions"), icon: "🛡️", badge: "Live" },
     { to: "/ai-center", label: t("aiCenter"), icon: "🦐", badge: null },
     { to: "/products", label: t("shopProducts"), icon: "🛒", badge: null },
+    { to: "/orders", label: t("shopOrders"), icon: "📋", badge: null },
     { to: "/chat-monitor", label: t("chatMonitor"), icon: "💬", badge: null },
     { to: "/settings", label: t("settings"), icon: "⚙️", badge: null },
   ];
@@ -296,6 +298,7 @@ export function AdminLayout() {
 
           {/* Right actions: Theme Switcher + Language Switcher + Client App Link + User Profile */}
           <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+            {user && <ShopOrderBell key={user.email} adminId={user.email} />}
             {/* Language Toggle */}
             <button
               onClick={toggleLang}

@@ -411,3 +411,44 @@ body {
     z-index: 45;
   }
 }
+.payment-confirmation {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(28rem, calc(100% - 2rem));
+  padding: 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-header);
+  color: var(--text-primary);
+  box-shadow: 0 20px 48px rgb(0 0 0 / 24%);
+}
+
+.payment-confirmation::backdrop {
+  background: rgb(15 23 42 / 55%);
+}
+
+.payment-confirmation h2 {
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+}
+
+.payment-confirmation p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.payment-confirmation .payment-confirmation-error {
+  margin-top: 12px;
+  color: var(--text-primary);
+  border-inline-start: 3px solid #ef4444;
+  padding-inline-start: 8px;
+}
+
+.payment-confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
