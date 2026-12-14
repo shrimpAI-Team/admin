@@ -8,13 +8,51 @@ const currency = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "
 const sizes: Record<string, string> = { small: "Nhỏ", medium: "Vừa", adult: "Trưởng thành" };
 const date = (value: string) => new Date(value).toLocaleString("vi-VN");
 
-function PaymentStatus({ paidAt, closedAt }: Pick<AdminShopOrder, "paidAt" | "closedAt">) {
+const paymentMethodLabels: Record<AdminShopOrder["paymentMethod"], string> = {
+  COD: "Khi nhận hàng",
+  BANK_TRANSFER: "Chuyển khoản ngân hàng",
+  ONLINE_PAYMENT: "Thanh toán trực tuyến",
+  VNPAY: "Thanh toán VNPay",
+  MOMO: "Thanh toán Ví MoMo",
+};
+
+const isOnlineGateway = (method: AdminShopOrder["paymentMethod"]) =>
+  method === "ONLINE_PAYMENT" || method === "VNPAY" || method === "MOMO";
+
+const isOrderConfirmed = (order: Pick<AdminShopOrder, "paymentMethod" | "paidAt" | "confirmedAt">) =>
+  Boolean(order.confirmedAt || (!isOnlineGateway(order.paymentMethod) && order.paidAt));
+
+function PaymentStatus({
+  paymentMethod,
+  paidAt,
+  confirmedAt,
+  closedAt,
+}: Pick<AdminShopOrder, "paymentMethod" | "paidAt" | "confirmedAt" | "closedAt">) {
+  const confirmed = isOrderConfirmed({ paymentMethod, paidAt, confirmedAt });
+  const label = closedAt
+    ? "Đã hủy"
+    : isOnlineGateway(paymentMethod)
+      ? confirmed
+        ? "Đã thanh toán · Đã xác nhận"
+        : paidAt
+          ? "Đã thanh toán · Chờ xác nhận"
+          : "Chờ thanh toán trực tuyến"
+      : paidAt
+        ? "Đã thanh toán"
+        : "Chưa xác nhận thanh toán";
+  const backgroundColor = closedAt
+    ? "#ef444422"
+    : confirmed
+      ? "#10b98122"
+      : paidAt
+        ? "#06b6d422"
+        : "#f59e0b25";
   return (
     <span style={{
       display: "inline-block", padding: "4px 9px", borderRadius: 20, fontSize: 12,
-      backgroundColor: closedAt ? "#ef444422" : paidAt ? "#10b98122" : "#f59e0b25",
+      backgroundColor,
     }}>
-      {closedAt ? "Đã hủy" : paidAt ? "Đã thanh toán" : "Chưa xác nhận thanh toán"}
+      {label}
     </span>
   );
 }
@@ -46,7 +84,9 @@ function OrderDetail({ id, onUpdate }: { id: string; onUpdate: (order: AdminShop
   }
 
   async function submitAction() {
-    if (!order || order.closedAt || order.paidAt || saving) return;
+    if (!order || order.closedAt || saving) return;
+    if (action === "pay" && isOrderConfirmed(order)) return;
+    if (action === "close" && order.paidAt) return;
     setSaving(true);
     setActionError("");
     try {
@@ -69,7 +109,12 @@ function OrderDetail({ id, onUpdate }: { id: string; onUpdate: (order: AdminShop
         <>
           <div>
             <h2 style={{ overflowWrap: "anywhere", marginBottom: 6 }}>Đơn {order.code}</h2>
-            <PaymentStatus paidAt={order.paidAt} closedAt={order.closedAt} />
+            <PaymentStatus
+              paymentMethod={order.paymentMethod}
+              paidAt={order.paidAt}
+              confirmedAt={order.confirmedAt}
+              closedAt={order.closedAt}
+            />
           </div>
           {order.deliveryResponse && (
             <div style={{ padding: 12, borderRadius: 10, background: "var(--border-subtle)" }}>
@@ -82,7 +127,10 @@ function OrderDetail({ id, onUpdate }: { id: string; onUpdate: (order: AdminShop
             <div><dt style={{ display: "inline", fontWeight: 700 }}>Người nhận </dt><dd style={{ display: "inline", margin: 0 }}>{order.recipient}</dd></div>
             <div><dt style={{ display: "inline", fontWeight: 700 }}>Điện thoại </dt><dd style={{ display: "inline", margin: 0 }}>{order.phone}</dd></div>
             <div><dt style={{ display: "inline", fontWeight: 700 }}>Địa chỉ </dt><dd style={{ display: "inline", margin: 0 }}>{order.address}</dd></div>
-            <div><dt style={{ display: "inline", fontWeight: 700 }}>Thanh toán </dt><dd style={{ display: "inline", margin: 0 }}>{order.paymentMethod === "COD" ? "Khi nhận hàng" : "Chuyển khoản ngân hàng"}</dd></div>
+            <div><dt style={{ display: "inline", fontWeight: 700 }}>Thanh toán </dt><dd style={{ display: "inline", margin: 0 }}>{paymentMethodLabels[order.paymentMethod] ?? order.paymentMethod}</dd></div>
+            {order.paymentTransactionId && (
+              <div><dt style={{ display: "inline", fontWeight: 700 }}>Mã giao dịch </dt><dd style={{ display: "inline", margin: 0 }}>{order.paymentTransactionId}</dd></div>
+            )}
           </dl>
           <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
             {order.items.map((item) => (
@@ -100,20 +148,27 @@ function OrderDetail({ id, onUpdate }: { id: string; onUpdate: (order: AdminShop
             {order.shippingFee !== null && <p>Phí vận chuyển {currency.format(order.shippingFee)}</p>}
             <p><strong>Tổng cộng {currency.format(order.total)}</strong></p>
           </div>
-          {order.paidAt && (
-            <p>Đã xác nhận lúc <time dateTime={order.paidAt}>{date(order.paidAt)}</time></p>
+          {isOnlineGateway(order.paymentMethod) && order.paidAt && (
+            <p>Khách hàng đã thanh toán trực tuyến lúc <time dateTime={order.paidAt}>{date(order.paidAt)}</time></p>
+          )}
+          {isOrderConfirmed(order) && (
+            <p>Đã xác nhận lúc <time dateTime={order.confirmedAt ?? order.paidAt ?? ""}>{date(order.confirmedAt ?? order.paidAt ?? "")}</time></p>
           )}
           {order.closedAt ? (
             <p>Đã đóng đơn lúc <time dateTime={order.closedAt}>{date(order.closedAt)}</time></p>
-          ) : !order.paidAt && (
+          ) : !isOrderConfirmed(order) && (
             <>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
                 <button type="button" className="btn-primary" onClick={() => openConfirmation("pay")}>
-                  Xác nhận đã thanh toán
+                  {isOnlineGateway(order.paymentMethod) && order.paidAt
+                    ? "Xác nhận đơn hàng"
+                    : "Xác nhận đã thanh toán"}
                 </button>
-                <button type="button" className="btn-secondary" style={{ marginLeft: "auto" }} onClick={() => openConfirmation("close")}>
-                  Đóng đơn hàng
-                </button>
+                {!order.paidAt && (
+                  <button type="button" className="btn-secondary" style={{ marginLeft: "auto" }} onClick={() => openConfirmation("close")}>
+                    Đóng đơn hàng
+                  </button>
+                )}
               </div>
               <dialog
                 ref={confirmation}
@@ -122,11 +177,18 @@ function OrderDetail({ id, onUpdate }: { id: string; onUpdate: (order: AdminShop
                 aria-describedby={confirmationDescription}
                 onCancel={(event) => { if (saving) event.preventDefault(); }}
               >
-                <h2 id={confirmationTitle}>{action === "pay" ? "Xác nhận thanh toán" : "Đóng đơn hàng"}</h2>
+                <h2 id={confirmationTitle}>
+                  {action === "pay"
+                    ? isOnlineGateway(order.paymentMethod) && order.paidAt
+                      ? "Xác nhận đơn hàng"
+                      : "Xác nhận thanh toán"
+                    : "Đóng đơn hàng"}
+                </h2>
                 <p id={confirmationDescription}>
                   {action === "pay" ? <>
-                    Cửa hàng đã nhận <strong>{currency.format(order.total)}</strong> cho đơn{" "}
-                    <strong>{order.code}</strong>?
+                    {isOnlineGateway(order.paymentMethod) && order.paidAt
+                      ? <>Xác nhận đơn <strong>{order.code}</strong> đã thanh toán trực tuyến <strong>{currency.format(order.total)}</strong>?</>
+                      : <>Cửa hàng đã nhận <strong>{currency.format(order.total)}</strong> cho đơn{" "}<strong>{order.code}</strong>?</>}
                   </> : <>
                     Đơn <strong>{order.code}</strong> sẽ hiển thị trạng thái đã hủy cho khách hàng.
                   </>}
@@ -171,7 +233,7 @@ export function ShopOrdersPage() {
       if (!controller.signal.aborted) setError(apiError(cause, "Không tải được danh sách đơn hàng."));
     });
     return () => controller.abort();
-  }, [search]);
+  }, [search, orderId]);
 
   function findOrders(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -205,7 +267,12 @@ export function ShopOrdersPage() {
                     <p style={{ fontSize: 12, color: "var(--text-secondary)" }}>{order.recipient} · {date(order.createdAt)}</p>
                   </div>
                   <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                    <PaymentStatus paidAt={order.paidAt} closedAt={order.closedAt} />
+                    <PaymentStatus
+                      paymentMethod={order.paymentMethod}
+                      paidAt={order.paidAt}
+                      confirmedAt={order.confirmedAt}
+                      closedAt={order.closedAt}
+                    />
                     <strong>{currency.format(order.total)}</strong>
                   </div>
                 </Link>

@@ -25,7 +25,6 @@ export function AdminLayout() {
     { to: "/products", label: t("shopProducts"), icon: "🛒", badge: null },
     { to: "/orders", label: t("shopOrders"), icon: "📋", badge: null },
     { to: "/chat-monitor", label: t("chatMonitor"), icon: "💬", badge: null },
-    { to: "/settings", label: t("settings"), icon: "⚙️", badge: null },
   ];
 
   return (
@@ -320,17 +319,6 @@ export function AdminLayout() {
               <span>{theme === "dark" ? "🌙" : "☀️"}</span>
               <span>{theme === "dark" ? t("darkTheme") : t("lightTheme")}</span>
             </button>
-
-            {/* View Client App */}
-            <a
-              href={import.meta.env.VITE_MAIN_APP_URL || "http://localhost:5174"}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-secondary"
-              style={{ fontSize: "0.75rem", padding: "6px 12px" }}
-            >
-              🌐 {t("viewClientApp")} ↗
-            </a>
 
             {/* User Chip */}
             <div

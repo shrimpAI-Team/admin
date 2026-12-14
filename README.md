@@ -49,7 +49,6 @@ Mặc định chạy tại địa chỉ: **`http://localhost:5175`**.
 | **🛡️ Phiên & Bảo Mật** | `/sessions` | Giám sát trực tiếp các thiết bị, trình duyệt, IP đang kết nối; nút **Thu hồi phiên khẩn cấp** để ngắt kết nối phiên đáng ngờ ngay lập tức. |
 | **🦐 Trung Tâm AI** | `/ai-center` | Danh mục giống tôm trọng điểm (Tôm thẻ, Tôm sú, Tôm càng) + **Bàn chẩn đoán AI Testbench** (tải ảnh mẫu kiểm tra độ tin cậy và đo độ trễ suy luận toàn trình). |
 | **💬 Giám Sát Chat AI** | `/chat-monitor` | Theo dõi tương tác hội thoại giữa nông dân và trợ lý ảo chuyên gia tôm, tìm kiếm theo người dùng và xóa các đoạn chat spam/vi phạm. |
-| **⚙️ Cấu Hình Mạng** | `/settings` | Bản đồ Topo mạng Dev vs Prod, thông tin cổng kết nối và công cụ **Ping Test** kiểm tra sức khỏe hệ thống toàn diện. |
 | **🛑 Trang Cấm Truy Cập** | `/forbidden` | Trang chặn phân quyền (403 Forbidden) thân thiện khi tài khoản người dùng thường cố tình đăng nhập vào Admin Portal. |
 
 ---
@@ -81,7 +80,6 @@ admin/
 │   │   ├── SessionsPage.tsx      # Kiểm toán phiên đăng nhập & thu hồi phiên
 │   │   ├── AiCenterPage.tsx      # Danh mục giống tôm & Bàn kiểm tra AI Testbench
 │   │   ├── ChatMonitorPage.tsx   # Giám sát hội thoại AI Assistant
-│   │   ├── SettingsPage.tsx      # Cấu hình mạng, Topo triển khai & Ping test
 │   │   ├── AdminLoginPage.tsx    # Đăng nhập dành riêng cho Quản trị viên
 │   │   └── ForbiddenPage.tsx     # Trang thông báo 403 khi thiếu quyền ADMIN
 │   │
@@ -112,9 +110,6 @@ VITE_API_URL="http://localhost:4000"
 
 # Đường dẫn chuyển tiếp sang Cổng Người Dùng Khách
 VITE_MAIN_APP_URL="http://localhost:5174"
-
-# Đường dẫn Cổng Quản trị hiện tại
-VITE_ADMIN_PORTAL_URL="http://localhost:5175"
 ```
 
 ---

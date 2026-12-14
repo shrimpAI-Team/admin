@@ -4,7 +4,7 @@ export interface OrderNotification {
   id: string;
   orderId: string;
   code: string;
-  type: "placed" | "paid" | "received" | "unable-to-receive";
+  type: "placed" | "paid" | "placed-and-paid" | "received" | "unable-to-receive";
   occurredAt: string;
 }
 
@@ -13,11 +13,13 @@ export interface AdminShopOrder {
   code: string;
   createdAt: string;
   paidAt: string | null;
+  confirmedAt: string | null;
   deliveryResponse: "RECEIVED" | "UNABLE_TO_RECEIVE" | null;
   deliveryReason: string | null;
   deliveryRespondedAt: string | null;
   closedAt: string | null;
-  paymentMethod: "COD" | "BANK_TRANSFER";
+  paymentMethod: "COD" | "BANK_TRANSFER" | "ONLINE_PAYMENT" | "VNPAY" | "MOMO";
+  paymentTransactionId?: string | null;
   recipient: string;
   phone: string;
   address: string;

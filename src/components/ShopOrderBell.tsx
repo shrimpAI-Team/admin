@@ -6,6 +6,7 @@ const title = "Thông báo đơn hàng";
 const orderMessages: Record<OrderNotification["type"], (code: string) => string> = {
   placed: (code) => `Khách hàng đã đặt đơn ${code}.`,
   paid: (code) => `Đơn hàng ${code} đã được thanh toán.`,
+  "placed-and-paid": (code) => `Đơn hàng ${code} đã được đặt và thanh toán.`,
   received: (code) => `Khách hàng đã nhận được hàng của đơn ${code}.`,
   "unable-to-receive": (code) => `Khách hàng không thể nhận hàng của đơn ${code}.`,
 };
