@@ -1,6 +1,26 @@
 {
   "rewrites": [
     {
+      "source": "/auth/:path*",
+      "destination": "https://shrimp-ai-backend.onrender.com/auth/:path*"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "https://shrimp-ai-backend.onrender.com/admin/:path*"
+    },
+    {
+      "source": "/shrimp-shop/:path*",
+      "destination": "https://shrimp-ai-backend.onrender.com/shrimp-shop/:path*"
+    },
+    {
+      "source": "/users/:path*",
+      "destination": "https://shrimp-ai-backend.onrender.com/users/:path*"
+    },
+    {
+      "source": "/shrimp-analysis/:path*",
+      "destination": "https://shrimp-ai-backend.onrender.com/shrimp-analysis/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
