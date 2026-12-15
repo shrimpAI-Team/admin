@@ -13,11 +13,10 @@ const paymentMethodLabels: Record<AdminShopOrder["paymentMethod"], string> = {
   BANK_TRANSFER: "Chuyển khoản ngân hàng",
   ONLINE_PAYMENT: "Thanh toán trực tuyến",
   VNPAY: "Thanh toán VNPay",
-  MOMO: "Thanh toán Ví MoMo",
 };
 
 const isOnlineGateway = (method: AdminShopOrder["paymentMethod"]) =>
-  method === "ONLINE_PAYMENT" || method === "VNPAY" || method === "MOMO";
+  method === "ONLINE_PAYMENT" || method === "VNPAY";
 
 const isOrderConfirmed = (order: Pick<AdminShopOrder, "paymentMethod" | "paidAt" | "confirmedAt">) =>
   Boolean(order.confirmedAt || (!isOnlineGateway(order.paymentMethod) && order.paidAt));

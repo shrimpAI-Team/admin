@@ -18,7 +18,7 @@ export interface AdminShopOrder {
   deliveryReason: string | null;
   deliveryRespondedAt: string | null;
   closedAt: string | null;
-  paymentMethod: "COD" | "BANK_TRANSFER" | "ONLINE_PAYMENT" | "VNPAY" | "MOMO";
+  paymentMethod: "COD" | "BANK_TRANSFER" | "ONLINE_PAYMENT" | "VNPAY";
   paymentTransactionId?: string | null;
   recipient: string;
   phone: string;
