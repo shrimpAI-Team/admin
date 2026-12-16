@@ -175,12 +175,12 @@ export interface ShrimpSpecies {
   typicalSize: string;
 }
 
-export interface ShrimpTestResult {
+interface SingleShrimpTestResult {
   success: boolean;
   species: string;
   scientificName: string;
   confidence: number;
-  sizeEstimate: string;
+  sizeEstimate?: string;
   commercialGrade: string;
   description: string;
   abnormalDetected: boolean;
@@ -189,6 +189,22 @@ export interface ShrimpTestResult {
   processingTime: string;
   imageDimensions: string;
   analyzedAt: string;
+}
+
+interface ShrimpTestDetection {
+  speciesId: string;
+  species: string;
+  box: [number, number, number, number];
+}
+
+export type ShrimpTestResult = (
+  | { mode: 'single'; result: SingleShrimpTestResult }
+  | { mode: 'group'; result: {
+      detections: ShrimpTestDetection[];
+      unidentifiedCount: number;
+      unidentifiedBoxes?: ShrimpTestDetection['box'][];
+    } }
+) & {
   diagnostics: {
     serverExecutionMs: number;
     receivedFilename: string;
@@ -237,7 +253,7 @@ export const adminApi = {
     const formData = new FormData();
     formData.append("file", file);
     return api.post<ShrimpTestResult>("/admin/shrimp/test-analyze", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
+      params: { mode: "auto" },
     }).then((r) => r.data);
   },
 };
